@@ -1,0 +1,37 @@
+name: Deploy SEO MCP to VPS (optional)
+
+# Manual deploy when you configure GitHub repository secrets for your server.
+# Routine self-hosted updates can also use scripts/deploy.sh with SSH env vars.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          passphrase: ${{ secrets.VPS_SSH_PASSPHRASE }}
+          script: |
+            set -euo pipefail
+            DEPLOY_DIR="${{ vars.SEO_MCP_DEPLOY_DIR || '/docker/seo-mcp' }}"
+            SSH_ORIGIN="${{ vars.SEO_MCP_GIT_SSH_ORIGIN || 'git@github.com:hyperwebpages/seo-mcp.git' }}"
+            cd "$DEPLOY_DIR"
+            ORIGIN_URL="$(git remote get-url origin 2>/dev/null || true)"
+            if [[ "$ORIGIN_URL" == https://*github.com/* ]] || [[ "$ORIGIN_URL" == *x-access-token* ]]; then
+              git remote set-url origin "$SSH_ORIGIN"
+            fi
+            git fetch origin main
+            git reset --hard origin/main
+            export COMMIT_SHA="$(git rev-parse HEAD)"
+            export APP_VERSION="$(sed -n 's/.*\"version\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' package.json | head -1)"
+            docker compose up -d --build
+            sleep 8
+            set -a && source .env && set +a
+            curl -fsS "https://${SEO_MCP_HOST}/health" | tee /tmp/seo-mcp-health.json
+            node -e "const h=require('/tmp/seo-mcp-health.json'); if(!h.ok) { console.error(h); process.exit(1); }"

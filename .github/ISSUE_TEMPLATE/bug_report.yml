@@ -1,0 +1,45 @@
+name: Bug report
+description: Something is broken or returns unexpected data
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do **not** paste secrets (`MCP_SECRET`, API keys, or service account JSON).
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: e.g. 1.0.0 or git SHA
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How do you run the server?
+      options:
+        - Docker / docker compose
+        - Local npm run dev
+        - Other
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: Which MCP tool or HTTP endpoint? What inputs?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (redacted)
+      description: Server stdout or MCP client error text without secrets
