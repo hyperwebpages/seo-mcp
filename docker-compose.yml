@@ -1,0 +1,25 @@
+# Uses the VPS Traefik instance (Docker label discovery). Set SEO_MCP_HOST in .env.
+services:
+  seo-mcp:
+    build: .
+    container_name: seo-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3100
+      COMMIT_SHA: ${COMMIT_SHA:-local}
+      APP_VERSION: ${APP_VERSION:-0.0.0}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.seo-mcp.rule=Host(`${SEO_MCP_HOST}`)
+      - traefik.http.routers.seo-mcp.entrypoints=websecure
+      - traefik.http.routers.seo-mcp.tls.certresolver=letsencrypt
+      - traefik.http.services.seo-mcp.loadbalancer.server.port=3100
+      - traefik.http.middlewares.seo-mcp-https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.seo-mcp-https-redirect.redirectscheme.permanent=true
+      - traefik.http.routers.seo-mcp-web.rule=Host(`${SEO_MCP_HOST}`)
+      - traefik.http.routers.seo-mcp-web.entrypoints=web
+      - traefik.http.routers.seo-mcp-web.middlewares=seo-mcp-https-redirect
+      - traefik.http.routers.seo-mcp-web.service=noop@internal
+      - traefik.http.routers.seo-mcp-web.priority=50

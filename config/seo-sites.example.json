@@ -1,0 +1,24 @@
+[
+  {
+    "id": "primary",
+    "displayName": "My Business",
+    "baseUrl": "https://www.example.com",
+    "sitemapUrl": "https://www.example.com/sitemap.xml",
+    "gscProperty": "sc-domain:example.com",
+    "ga4PropertyId": "123456789",
+    "businessType": "Retail",
+    "location": "United Kingdom",
+    "towns": ["London", "Manchester"],
+    "websiteRepo": "my-org/my-website",
+    "ga4PhoneEvent": "phone_click",
+    "ga4FormEvent": "form_submit"
+  },
+  {
+    "id": "brand-b",
+    "displayName": "Second brand",
+    "baseUrl": "https://www.secondary.example",
+    "sitemapUrl": "https://www.secondary.example/sitemap.xml",
+    "gscProperty": "sc-domain:secondary.example",
+    "ga4PropertyId": "987654321"
+  }
+]

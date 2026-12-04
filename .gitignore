@@ -1,0 +1,20 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+scripts/vps_ssh.py
+
+# Credentials
+credentials/
+*.pem
+*.key
+*-service-account.json
+google-service-account.json
+service-account*.json
+token.json
